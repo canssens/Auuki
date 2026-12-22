@@ -38,10 +38,10 @@ const openBikeControl = ReactiveConnectable({
     filter: webBle.filters.openBikeControl(),
 });
 
-// export {
-//     controllabe,
-//     heartRateMonitor,
-//     powerMeter,
-//     speedCadenceSensor,
-// };
+export {
+     controllabe,
+     heartRateMonitor,
+     powerMeter,
+     speedCadenceSensor,
+ };
 
