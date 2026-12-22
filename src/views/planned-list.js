@@ -1,4 +1,5 @@
-import { xf, empty, } from '../functions.js';
+import { xf, escapeHtml, } from '../functions.js';
+import { isoDate, isoDateToWeekDay } from '../utils.js';
 import { models } from '../models/models.js';
 import { WorkoutGraphViewModel, } from './workout-graph-svg.js';
 
@@ -11,7 +12,7 @@ import { WorkoutGraphViewModel, } from './workout-graph-svg.js';
 class PlannedList extends HTMLElement {
     constructor() {
         super();
-        this.capacity = 10;
+        this.capacity = 14;
         this.index = 0;
         this.model = models.planned;
         this.viewModel = new WorkoutGraphViewModel({item: ':planned'});
@@ -69,6 +70,7 @@ class PlannedList extends HTMLElement {
 
         if(action === ':trainingPeaks:wod') {
             this.model.wod('trainingPeaks');
+            this.onLoading(this.$indicatorTrainingPeaks);
             return;
         }
         if(action === ':trainingPeaks:wod:success') {
@@ -97,10 +99,14 @@ class PlannedList extends HTMLElement {
     toListItem(workout, ftp, size) {
         const self = this;
 
-        const id = workout.id;
-        const name = workout.meta.name;
-        const category = workout.meta.category;
-        const description = workout.meta.description;
+        const id = escapeHtml(workout.id);
+        const weekDay = isoDateToWeekDay(workout.meta.startDateLocal ?? isoDate());
+        const weekDayTemplate = `
+            <div class="weekday">${weekDay.weekDay}</div>
+            <div class="date">${`${weekDay.day}`.padStart(2, "0")}</div>`;
+        const name = escapeHtml(workout.meta.name);
+        const category = escapeHtml(workout.meta.category);
+        const description = escapeHtml(workout.meta.description);
 
         let duration = '';
         if(workout.meta.duration) {
@@ -111,6 +117,7 @@ class PlannedList extends HTMLElement {
         }
 
         const summary = `
+        <div class="workout--date">${weekDayTemplate}</div>
         <div class="workout--name">${name}</div>
         <div class="workout--type">${category}</div>
         <div class="workout--duration">${duration}</div>`;
@@ -148,7 +155,7 @@ class PlannedList extends HTMLElement {
             self.size = self.getSize();
         };
 
-        if(empty(models.planned.data)) {
+        if(this.model.isEmpty()) {
             self.innerHTML = self.toEmpty();
         } else {
             self.innerHTML = self.toList();

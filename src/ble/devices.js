@@ -33,10 +33,15 @@ const coreTemp = ReactiveConnectable({
     filter: webBle.filters.coreTemp(),
 });
 
- export {
-     controllable,
-     heartRateMonitor,
-     powerMeter,
-     speedCadenceSensor,
- };
+const openBikeControl = ReactiveConnectable({
+    deviceType: Device.openBikeControl,
+    filter: webBle.filters.openBikeControl(),
+});
+
+// export {
+//     controllabe,
+//     heartRateMonitor,
+//     powerMeter,
+//     speedCadenceSensor,
+// };
 
